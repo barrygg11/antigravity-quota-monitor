@@ -1,0 +1,297 @@
+{
+  "name": "antigravity-quota-monitor",
+  "displayName": "Antigravity Quota Monitor",
+  "description": "Unofficial Antigravity quota dashboard with refill countdowns and optional wake-up schedules.",
+  "version": "1.0.0",
+  "publisher": "antigravity-tools",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "antigravity",
+    "gemini",
+    "gemini-4",
+    "ai",
+    "quota",
+    "telemetry",
+    "monitor"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "agMonitor.openDashboard",
+        "title": "Open Quota Monitor",
+        "category": "Antigravity Monitor",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "agMonitor.openQuickPick",
+        "title": "Quick Quota Overview",
+        "category": "Antigravity Monitor",
+        "icon": "$(list-flat)"
+      },
+      {
+        "command": "agMonitor.refresh",
+        "title": "Refresh Quota Data",
+        "category": "Antigravity Monitor",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "agMonitor.syncGeminiCatalog",
+        "title": "Sync Latest Gemini Models Catalog",
+        "category": "Antigravity Monitor",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "agMonitor.switchAccount",
+        "title": "Switch Active Account",
+        "category": "Antigravity Monitor",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "agMonitor.signInGoogle",
+        "title": "Sign in with Google (Gmail)",
+        "category": "Antigravity Monitor",
+        "icon": "$(account)"
+      },
+      {
+        "command": "agMonitor.importGoogleOAuthClient",
+        "title": "Import Google OAuth Desktop Client",
+        "category": "Antigravity Monitor"
+      },
+      {
+        "command": "agMonitor.removeGoogleOAuthClient",
+        "title": "Remove Google OAuth Desktop Client",
+        "category": "Antigravity Monitor"
+      },
+      {
+        "command": "agMonitor.addAccount",
+        "title": "Add Google Account",
+        "category": "Antigravity Monitor",
+        "icon": "$(add)"
+      },
+      {
+        "command": "agMonitor.removeAccount",
+        "title": "Remove Authorized Account",
+        "category": "Antigravity Monitor",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "agMonitor.togglePrivacyMask",
+        "title": "Toggle Privacy Mask",
+        "category": "Antigravity Monitor",
+        "icon": "$(eye-closed)"
+      },
+      {
+        "command": "agMonitor.triggerWakeupNow",
+        "title": "Trigger Auto Wake-up Now",
+        "category": "Antigravity Monitor",
+        "icon": "$(zap)"
+      },
+      {
+        "command": "agMonitor.showLogs",
+        "title": "Show Output Logs",
+        "category": "Antigravity Monitor",
+        "icon": "$(output)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "agMonitor.openDashboard",
+        "key": "ctrl+alt+q",
+        "mac": "cmd+alt+q"
+      },
+      {
+        "command": "agMonitor.refresh",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "activeWebviewPanelId == 'agMonitor.dashboard'"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "agMonitor",
+          "title": "Antigravity Monitor",
+          "icon": "$(pulse)"
+        }
+      ]
+    },
+    "views": {
+      "agMonitor": [
+        {
+          "id": "agMonitor.accountsView",
+          "name": "Accounts & Quotas",
+          "contextualTitle": "Antigravity Accounts"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "agMonitor.refresh",
+          "when": "view == agMonitor.accountsView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "agMonitor.openDashboard",
+          "when": "view == agMonitor.accountsView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "agMonitor.addAccount",
+          "when": "view == agMonitor.accountsView",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "agMonitor.switchAccount",
+          "when": "view == agMonitor.accountsView && viewItem == account",
+          "group": "inline@1"
+        },
+        {
+          "command": "agMonitor.removeAccount",
+          "when": "view == agMonitor.accountsView && viewItem == account",
+          "group": "1_actions@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Antigravity Quota Monitor",
+      "properties": {
+        "agMonitor.quotaSource": {
+          "type": "string",
+          "default": "authorized",
+          "enum": [
+            "authorized",
+            "local"
+          ],
+          "enumDescriptions": [
+            "Read quotas from Cloud Code using your own Google OAuth Desktop client and Google account",
+            "Read quota from legacy local Language Server process"
+          ],
+          "description": "Primary data source for quota telemetry."
+        },
+        "agMonitor.displayMode": {
+          "type": "string",
+          "default": "webview",
+          "enum": [
+            "webview",
+            "quickpick"
+          ],
+          "description": "Preferred display surface when clicking the status bar."
+        },
+        "agMonitor.refreshInterval": {
+          "type": "number",
+          "default": 120,
+          "minimum": 15,
+          "maximum": 3600,
+          "description": "Auto-refresh interval in seconds (15–3600)."
+        },
+        "agMonitor.statusBarFormat": {
+          "type": "string",
+          "default": "standard",
+          "enum": [
+            "icon",
+            "dot",
+            "percent",
+            "compact",
+            "namePercent",
+            "standard"
+          ],
+          "description": "Status bar display density."
+        },
+        "agMonitor.showCredits": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show AI / Prompt Credits in status bar tooltip and dashboard header."
+        },
+        "agMonitor.warningThreshold": {
+          "type": "number",
+          "default": 30,
+          "minimum": 5,
+          "maximum": 80,
+          "description": "Warning threshold percentage (Amber)."
+        },
+        "agMonitor.criticalThreshold": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Critical threshold percentage (Rose/Red)."
+        },
+        "agMonitor.notificationEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show toast alerts when quota drops below thresholds."
+        },
+        "agMonitor.privacyMasked": {
+          "type": "boolean",
+          "default": false,
+          "description": "Mask account email and user identifiers in the UI."
+        },
+        "agMonitor.language": {
+          "type": "string",
+          "default": "zh-tw",
+          "enum": [
+            "auto",
+            "zh-tw",
+            "zh-cn",
+            "en"
+          ],
+          "description": "Display language (繁體中文 / 简体中文 / English / Auto)."
+        },
+        "agMonitor.geminiApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Optional Gemini API Key for live model catalog sync (GET /v1beta/models)."
+        },
+        "agMonitor.logLevel": {
+          "type": "string",
+          "default": "info",
+          "enum": [
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ],
+          "description": "Output channel log verbosity."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.config.mjs && npm run build:webview",
+    "build:ext": "node esbuild.config.mjs",
+    "build:ext:prod": "node esbuild.config.mjs --production",
+    "build:webview": "npm --prefix webview-ui run build",
+    "watch:ext": "node esbuild.config.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "vscode:prepublish": "npm run typecheck && npm run build:ext:prod && npm run build:webview"
+  },
+  "dependencies": {
+    "cron-parser": "^5.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

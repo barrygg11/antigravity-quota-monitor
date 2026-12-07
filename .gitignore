@@ -1,0 +1,23 @@
+node_modules/
+dist/
+*.vsix
+.DS_Store
+.vscode/settings.json
+
+# 本機設定、憑證與記錄
+.env
+.env.*
+*.env
+.npmrc
+.secrets/
+secrets/
+client_secret*.json
+oauth-client*.json
+credentials.json
+token.json
+*service-account*.json
+*.key
+*.pem
+*.p12
+*.pfx
+*.log
