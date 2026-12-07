@@ -3,7 +3,7 @@
   "displayName": "Antigravity Quota Monitor",
   "description": "Unofficial Antigravity quota dashboard with refill countdowns and optional wake-up schedules.",
   "version": "1.0.0",
-  "publisher": "antigravity-tools",
+  "publisher": "agy-ex-tools",
   "license": "MIT",
   "engines": {
     "vscode": "^1.90.0"
